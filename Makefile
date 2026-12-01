@@ -82,6 +82,14 @@ qemu-headless: $(TARGET)
 	fi
 	@echo "---- boot.log ----"
 	@cat $(BUILD_DIR)/boot.log || echo "(empty boot.log)"
+	@echo "---- boot.log (verbatim) ----" >> $(BUILD_DIR)/boot.log.snapshot
+	@cat $(BUILD_DIR)/boot.log >> $(BUILD_DIR)/boot.log.snapshot
+	@if [ -n "$$GITHUB_STEP_SUMMARY" ]; then \
+		echo '### Kernel boot log' >> $$GITHUB_STEP_SUMMARY; \
+		echo '```' >> $$GITHUB_STEP_SUMMARY; \
+		cat $(BUILD_DIR)/boot.log >> $$GITHUB_STEP_SUMMARY; \
+		echo '```' >> $$GITHUB_STEP_SUMMARY; \
+	fi
 
 clean:
 	rm -rf $(BUILD_DIR)
