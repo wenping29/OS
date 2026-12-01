@@ -49,6 +49,14 @@ static inline uint64_t rdtsc(void)
 }
 
 /* ------------------------------------------------------------------ */
+/* 全局状态（前置定义，供校准函数引用）                                */
+/* ------------------------------------------------------------------ */
+
+static uint64_t tsc_freq_hz = 0;     /* TSC 频率（Hz），校准后确定 */
+static uint64_t boot_tsc     = 0;    /* 启动时刻 TSC，用于计算相对时间 */
+static uint32_t apic_ticks_per_us = 0;
+
+/* ------------------------------------------------------------------ */
 /* Local APIC 状态                                                     */
 /* ------------------------------------------------------------------ */
 
@@ -185,12 +193,8 @@ static uint64_t calibrate_tsc(void)
 /* 单调时钟                                                            */
 /* ------------------------------------------------------------------ */
 
-static uint64_t tsc_freq_hz = 0;     /* TSC 频率（Hz），校准后确定 */
-static uint64_t boot_tsc     = 0;    /* 启动时刻 TSC，用于计算相对时间 */
-
 /* APIC Timer 分频系数（divide by 16） */
 #define APIC_TIMER_DIV16   0x3
-static uint32_t apic_ticks_per_us = 0;
 
 int lapic_timer_init(void)
 {
