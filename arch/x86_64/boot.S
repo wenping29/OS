@@ -16,7 +16,7 @@
 .set MULTIBOOT2_HEADER_MAGIC, 0xe85250d6
 .set MULTIBOOT2_ARCH_I386,     0
 
-.section .multiboot2
+.section .multiboot2, "a", @progbits
 .align 8
 multiboot2_header:
     .long MULTIBOOT2_HEADER_MAGIC                    /* magic */
