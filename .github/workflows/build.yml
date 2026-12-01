@@ -39,6 +39,28 @@ jobs:
       - name: Boot verify (headless QEMU)
         run: make qemu-headless
 
+      - name: Verify kernel boot log
+        run: |
+          echo "==== boot.log ===="
+          cat build/boot.log || true
+          echo "==================="
+          # 逐行发为 ::notice:: 注解，便于通过公开 check-runs API 读取日志内容
+          if [ -f build/boot.log ]; then
+            while IFS= read -r line || [ -n "$line" ]; do
+              line="${line//%/%25}"
+              line="${line//$'\r'/%0D}"
+              echo "::notice::[bootlog] $line"
+            done < build/boot.log
+          else
+            echo "::warning::build/boot.log missing"
+          fi
+          # 真正的启动成功判据：内核必须打印进入 idle loop 的标记
+          grep -q "entering idle loop" build/boot.log || {
+            echo "::error::kernel did not reach idle loop (boot.log has no marker)"
+            exit 1
+          }
+          echo "::notice::BOOT_VERIFY_OK: kernel reached idle loop"
+
       - name: Upload kernel binary
         uses: actions/upload-artifact@v4
         with:
