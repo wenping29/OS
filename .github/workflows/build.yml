@@ -44,22 +44,16 @@ jobs:
           echo "==== boot.log ===="
           cat build/boot.log || true
           echo "==================="
-          # 逐行发为 ::notice:: 注解，便于通过公开 check-runs API 读取日志内容
-          if [ -f build/boot.log ]; then
-            while IFS= read -r line || [ -n "$line" ]; do
-              line="${line//%/%25}"
-              line="${line//$'\r'/%0D}"
-              echo "::notice::[bootlog] $line"
-            done < build/boot.log
-          else
-            echo "::warning::build/boot.log missing"
-          fi
           # 真正的启动成功判据：内核必须打印进入 idle loop 的标记
-          grep -q "entering idle loop" build/boot.log || {
+          if ! grep -q "entering idle loop" build/boot.log; then
+            # 将 boot.log 全部内容编码为单行，放进 ::error:: 注解
+            # （check-runs API 只返回 warning/error 级别注解，notice 会被过滤）
+            dump=$(sed 's/%/%25/g; s/\r//g' build/boot.log 2>/dev/null | paste -sd'|' -)
+            echo "::error::BOOTLOG_DUMP: $dump"
             echo "::error::kernel did not reach idle loop (boot.log has no marker)"
             exit 1
-          }
-          echo "::notice::BOOT_VERIFY_OK: kernel reached idle loop"
+          fi
+          echo "kernel reached idle loop - BOOT VERIFY OK"
 
       - name: Upload kernel binary
         uses: actions/upload-artifact@v4
