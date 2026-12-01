@@ -50,6 +50,10 @@ jobs:
             # （check-runs API 只返回 warning/error 级别注解，notice 会被过滤）
             dump=$(sed 's/%/%25/g; s/\r//g' build/boot.log 2>/dev/null | paste -sd'|' -)
             echo "::error::BOOTLOG_DUMP: $dump"
+            qerr=$(sed 's/%/%25/g; s/\r//g' build/qemu.stderr 2>/dev/null | paste -sd'|' -)
+            echo "::error::QEMU_STDERR: $qerr"
+            qout=$(sed 's/%/%25/g; s/\r//g' build/qemu.stdout 2>/dev/null | paste -sd'|' -)
+            echo "::error::QEMU_STDOUT: $qout"
             echo "::error::kernel did not reach idle loop (boot.log has no marker)"
             exit 1
           fi

@@ -73,7 +73,8 @@ qemu-headless: $(TARGET)
 	@rm -f $(BUILD_DIR)/boot.log
 	@timeout 5 $(QEMU) -kernel $(TARGET) -display none \
 		-serial file:$(BUILD_DIR)/boot.log \
-		-m 64M -no-reboot -no-shutdown >/dev/null 2>&1; \
+		-m 64M -no-reboot -no-shutdown \
+		>$(BUILD_DIR)/qemu.stdout 2>$(BUILD_DIR)/qemu.stderr; \
 	code=$$?; \
 	if [ $$code -eq 124 ]; then \
 		echo "[verify] kernel kept running (expected timeout), boot OK"; \

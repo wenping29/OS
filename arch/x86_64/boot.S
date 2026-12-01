@@ -77,6 +77,11 @@ _start:
     cli
     cld
 
+    /* ---- 汇编级串口哨兵 'A'：证明执行流到达 _start（32 位） ---- */
+    movw $0x3F8, %dx
+    movb $'A', %al
+    outb %al, %dx
+
     /* 保存 multiboot2 魔数与信息指针 */
     movl %eax, multiboot_magic
     movl %ebx, multiboot_info
@@ -169,7 +174,17 @@ long_mode_entry:
 
     movq $boot_stack_top, %rsp
 
+    /* 哨兵 'B'：长模式 + 页表 + 栈已就绪（64 位，直接端口写） */
+    movw $0x3F8, %dx
+    movb $'B', %al
+    outb %al, %dx
+
     call hal_boot_init
+    /* 哨兵 'C'：hal_boot_init 返回（串口 C 初始化完成） */
+    movw $0x3F8, %dx
+    movb $'C', %al
+    outb %al, %dx
+
     call kernel_main
 
 halt_loop:
