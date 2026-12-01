@@ -1,0 +1,14 @@
+# 强制以下文件使用 LF 换行，避免 Windows 提交的 CRLF 导致云端 Linux 编译/脚本报错
+* text=auto
+*.c text eol=lf
+*.h text eol=lf
+*.S text eol=lf
+*.ld text eol=lf
+Makefile text eol=lf
+*.mk text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sh text eol=lf
+*.md text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf

@@ -79,6 +79,27 @@ make CC=/path/to/x86_64-elf-gcc LD=... OBJCOPY=...
 [kernel] entering idle loop
 ```
 
+## GitHub Actions 云端编译（免本机工具链）
+
+本仓库已配置 `.github/workflows/build.yml`，`git push` 到 `main` 后自动在云端完成：安装 `x86_64-elf` 工具链 → `make` 编译 → QEMU headless 启动验证 → 上传产物。
+
+云端会产出两个 artifact：
+
+| artifact | 内容 |
+|---|---|
+| `kernel-binary` | `build/kernel.bin`、`build/kernel.elf` |
+| `boot-log` | `build/boot.log`（内核串口启动日志） |
+
+在仓库 Actions 页面查看运行结果与下载产物；启动是否成功看 `boot-log` 里是否打印 `[kernel] entering idle loop`。
+
+构建状态徽章（替换 `wenping29` 为你的用户名）：
+
+```
+![build](https://github.com/wenping29/OS/actions/workflows/build.yml/badge.svg)
+```
+
+> 注：云端能完成「编译 + 验证能启动」，但无法实时交互看串口。若要本机实时调试串口，仍需装 QEMU 后 `make run`。
+
 ## 阶段 0 范围与后续
 
 **已实现**：Multiboot2 启动、4 级页表 + 长模式、COM1 串口控制台、ArchOps 接口定义。

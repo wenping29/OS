@@ -1,0 +1,51 @@
+name: build-kernel
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install x86_64-elf cross toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc-x86-64-linux-gnu \
+            qemu-system-x86
+          # 建立 x86_64-elf-* 工具链软链，复用 Ubuntu 的 x86_64-linux-gnu 交叉编译器
+          for t in gcc ld objcopy; do
+            sudo ln -sf "x86_64-linux-gnu-${t}" "/usr/local/bin/x86_64-elf-${t}"
+          done
+
+      - name: Verify toolchain
+        run: |
+          x86_64-elf-gcc --version
+          qemu-system-x86_64 --version
+
+      - name: Build kernel
+        run: make
+
+      - name: Boot verify (headless QEMU)
+        run: make qemu-headless
+
+      - name: Upload kernel binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-binary
+          path: |
+            build/kernel.bin
+            build/kernel.elf
+
+      - name: Upload boot log
+        uses: actions/upload-artifact@v4
+        with:
+          name: boot-log
+          path: build/boot.log
