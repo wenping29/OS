@@ -54,6 +54,10 @@ jobs:
             echo "::error::QEMU_STDERR: $qerr"
             qout=$(sed 's/%/%25/g; s/\r//g' build/qemu.stdout 2>/dev/null | paste -sd'|' -)
             echo "::error::QEMU_STDOUT: $qout"
+            hbin=$(xxd -p -l 48 build/kernel.bin 2>/dev/null | tr -d '\n')
+            echo "::error::KERNEL_BIN_HEADER: $hbin"
+            helf=$(xxd -p -l 64 -s 0 build/kernel.elf 2>/dev/null | tr -d '\n')
+            echo "::error::KERNEL_ELF_HEADER: $helf"
             echo "::error::kernel did not reach idle loop (boot.log has no marker)"
             exit 1
           fi

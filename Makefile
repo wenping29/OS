@@ -71,7 +71,7 @@ run: $(TARGET)
 qemu-headless: $(TARGET)
 	@echo "[verify] headless boot, timeout 5s"
 	@rm -f $(BUILD_DIR)/boot.log
-	@timeout 5 $(QEMU) -kernel $(TARGET) -display none \
+	@timeout 5 $(QEMU) -kernel $(BUILD_DIR)/kernel.elf -display none \
 		-serial file:$(BUILD_DIR)/boot.log \
 		-m 64M -no-reboot -no-shutdown \
 		>$(BUILD_DIR)/qemu.stdout 2>$(BUILD_DIR)/qemu.stderr; \
