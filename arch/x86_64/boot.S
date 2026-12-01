@@ -121,9 +121,12 @@ _start:
     shll $30, %ebp                       /* 段起始物理 = ecx * 1 GiB */
     movl $512, %edx                      /* 内层：512 项 */
     .Lfill_pd_inner:
-    movl %ebp, 4(%esi)                   /* 物理地址低 32 位 */
-    movl $0, 8(%esi)                     /* 物理地址高 32 位 = 0 */
-    movl $0x83, (%esi)                   /* present | writable | 2MiB huge */
+    /* 2MiB 大页 PDE：低32位 = (phys & 0xFFE00000) | 0x83，高32位 = phys>>32(=0) */
+    movl %ebp, %eax
+    andl $0xFFE00000, %eax               /* 保留物理地址 bit21..31 */
+    orl  $0x83, %eax                     /* present | writable | huge */
+    movl %eax, (%esi)                    /* PDE 低 32 位 */
+    movl $0, 4(%esi)                     /* PDE 高 32 位 = 0（低 4GiB） */
     addl $0x200000, %ebp                 /* 下一页 +2 MiB */
     addl $8, %esi                        /* 下一项 */
     decl %edx
