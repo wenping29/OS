@@ -21,11 +21,15 @@ ARCH_DIR  := arch/$(ARCH)
 INC_DIR   := include
 BUILD_DIR := build
 
+# freestanding 头文件目录（stddef.h/stdint.h 等），-nostdinc 屏蔽系统路径后仍需
+GCCINC    := $(shell $(CC) -print-file-name=include)
+
 # 编译/链接标志
 CFLAGS    := -m64 -mno-red-zone -mno-mmx -mno-sse -mno-sse2 \
              -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
              -nostdlib -nostdinc -fno-builtin -fno-common \
              -Wall -Wextra -O2 \
+             -isystem $(GCCINC) \
              -I$(INC_DIR) -I$(HAL_DIR)
 
 LDFLAGS   := -nostdlib -z max-page-size=0x1000 -T $(ARCH_DIR)/linker.ld
