@@ -8,6 +8,8 @@
 /* 宏：无错误码的中断入口（pushes dummy error_code = 0） */
 .macro ISR_NOERR vec
     .align 16
+    .global isr_\vec
+    .type isr_\vec, @function
     isr_\vec:
         pushq $0              /* error_code = 0 */
         pushq $\vec           /* vector 号 */
@@ -17,6 +19,8 @@
 /* 宏：带错误码的异常入口（CPU 已压入 error_code） */
 .macro ISR_ERR vec
     .align 16
+    .global isr_\vec
+    .type isr_\vec, @function
     isr_\vec:
         pushq $\vec
         jmp isr_common_stub
