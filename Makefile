@@ -70,8 +70,10 @@ run: $(TARGET)
 # 用于 CI（GitHub Actions）在无终端环境下验证内核能否启动。
 qemu-headless: $(TARGET)
 	@echo "[verify] headless boot, timeout 5s"
-	@timeout 5 $(QEMU) -kernel $(TARGET) -serial file:$(BUILD_DIR)/boot.log \
-		-m 64M -no-reboot -no-shutdown -nographic >/dev/null 2>&1; \
+	@rm -f $(BUILD_DIR)/boot.log
+	@timeout 5 $(QEMU) -kernel $(TARGET) -display none \
+		-serial file:$(BUILD_DIR)/boot.log \
+		-m 64M -no-reboot -no-shutdown >/dev/null 2>&1; \
 	code=$$?; \
 	if [ $$code -eq 124 ]; then \
 		echo "[verify] kernel kept running (expected timeout), boot OK"; \
