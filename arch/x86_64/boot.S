@@ -141,6 +141,9 @@ halt_loop:
     hlt
     jmp halt_loop
 
+/* 用于 .size 界定的段内结束符号 */
+_start_end:
+
 .section .data
 .align 8
 gdt64:
@@ -152,4 +155,4 @@ gdt64_descriptor:
     .word gdt64_descriptor - gdt64 - 1
     .quad gdt64
 
-.size _start, . - _start
+.size _start, _start_end - _start
