@@ -6,6 +6,7 @@
  */
 
 #include <hal/arch.h>
+#include <mm.h>
 
 /* 由 boot.S 保存的 multiboot2 魔数与信息指针 */
 extern uint32_t multiboot_magic;
@@ -21,9 +22,7 @@ void kernel_main(void) {
     hal_console_puts("=============================================\n");
 
     if (multiboot_magic == MULTIBOOT2_BOOTLOADER_MAGIC) {
-        hal_console_puts("[boot] multiboot2 OK, info=");
-        /* 阶段 0 仅打印魔数命中，不做完整信息解析 */
-        hal_console_puts("0x");
+        hal_console_puts("[boot] multiboot2 OK, info=0x");
         for (int i = 7; i >= 0; i--) {
             char nib = (char)((multiboot_info >> (i * 4)) & 0xF);
             hal_console_putc(nib < 10 ? '0' + nib : 'a' + nib - 10);
@@ -31,6 +30,16 @@ void kernel_main(void) {
         hal_console_puts("\n");
     } else {
         hal_console_puts("[boot] WARNING: not booted by multiboot2 (magic mismatch)\n");
+    }
+
+    /* 物理内存管理初始化：探测 → 分区 → Untyped 能力 */
+    int rc = mm_init((uintptr_t)multiboot_info, multiboot_magic);
+    if (rc != E_OK) {
+        hal_console_puts("[mm] init FAILED, rc=");
+        hal_console_puts("-1");  /* 阶段 0 简化，无法打印负数 */
+        hal_console_puts("\n");
+    } else {
+        mm_dump();
     }
 
     hal_console_puts("[kernel] entering idle loop\n");

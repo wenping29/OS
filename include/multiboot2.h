@@ -42,4 +42,49 @@ struct multiboot2_tag {
     uint32_t size;
 };
 
+/*
+ * memory map 标签（type = 6）
+ * 总大小 = sizeof(struct multiboot2_tag) + entry_size * entry_count
+ */
+struct multiboot2_tag_mmap {
+    uint32_t type;
+    uint32_t size;
+    uint32_t entry_size;
+    uint32_t entry_version;
+    /* 后续为 entry_count 个 multiboot2_mmap_entry */
+};
+
+/* 单个内存映射项 */
+struct multiboot2_mmap_entry {
+    uint64_t addr;
+    uint64_t len;
+    uint32_t type;
+    uint32_t reserved;
+};
+
+/* 内存类型（type 字段） */
+#define MULTIBOOT2_MEMORY_AVAILABLE        1
+#define MULTIBOOT2_MEMORY_RESERVED         2
+#define MULTIBOOT2_MEMORY_ACPI_RECLAIMABLE 3
+#define MULTIBOOT2_MEMORY_NVS              4
+#define MULTIBOOT2_MEMORY_BADRAM           5
+
+/*
+ * 信息指针结构：总大小字段 + 后续 8 字节对齐的标签序列。
+ * multiboot_info 指向此结构起始。
+ */
+struct multiboot2_info {
+    uint32_t total_size;
+    uint32_t reserved;
+    /* 后续为 multiboot2_tag 序列 */
+};
+
+/* 标签对齐工具 */
+static inline const struct multiboot2_tag *
+mb2_next_tag(const struct multiboot2_tag *tag)
+{
+    uintptr_t raw = (uintptr_t)tag + ((tag->size + 7) & ~7u);
+    return (const struct multiboot2_tag *)raw;
+}
+
 #endif /* MULTIBOOT2_H */

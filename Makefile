@@ -35,7 +35,7 @@ CFLAGS    := -m64 -mno-red-zone -mno-mmx -mno-sse -mno-sse2 \
 LDFLAGS   := -nostdlib -z max-page-size=0x1000 -T $(ARCH_DIR)/linker.ld
 
 # 源文件
-C_SRCS    := $(SRC_DIR)/main.c $(HAL_DIR)/serial.c
+C_SRCS    := $(SRC_DIR)/main.c $(SRC_DIR)/mm.c $(HAL_DIR)/serial.c
 ASM_SRCS  := $(ARCH_DIR)/boot.S
 
 C_OBJS    := $(patsubst %.c,$(BUILD_DIR)/%.o,$(C_SRCS))
