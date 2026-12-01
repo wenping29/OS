@@ -33,6 +33,7 @@ SECTIONS
     .data ALIGN(4K) : {
         *(.data .data.*)
     }
+    _data_end = .;
 
     .bss ALIGN(4K) : {
         *(COMMON)
@@ -41,4 +42,9 @@ SECTIONS
 
     /* 内核结束符号（后续内存管理用于标记可用物理内存起点） */
     _kernel_end = .;
+
+    /* multiboot2 address tag 用：raw 镜像的加载范围（物理地址） */
+    _load_addr   = KERNEL_LMA;
+    _load_end    = _data_end;
+    _bss_end     = _kernel_end;
 }

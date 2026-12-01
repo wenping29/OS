@@ -24,6 +24,15 @@ multiboot2_header:
     .long multiboot2_header_end - multiboot2_header  /* header_length */
     .long -(MULTIBOOT2_HEADER_MAGIC + MULTIBOOT2_ARCH_I386 \
             + (multiboot2_header_end - multiboot2_header))
+    /* 地址标签（raw 镜像必须：告诉 loader 加载范围） */
+    .align 8
+    .short 2                                          /* type = address */
+    .short 0                                          /* flags */
+    .long 24                                          /* size */
+    .long _load_addr                                  /* header_addr */
+    .long _load_addr                                  /* load_addr */
+    .long _load_end                                   /* load_end_addr */
+    .long _bss_end                                    /* bss_end_addr */
     /* 入口地址标签 */
     .align 8
     .short 3                                          /* type = entry_address */
