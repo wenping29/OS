@@ -14,20 +14,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install x86_64-elf cross toolchain
+      - name: Install x86_64 cross toolchain + QEMU
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             gcc-x86-64-linux-gnu \
+            binutils-x86-64-linux-gnu \
             qemu-system-x86
-          # 建立 x86_64-elf-* 工具链软链，复用 Ubuntu 的 x86_64-linux-gnu 交叉编译器
-          for t in gcc ld objcopy; do
-            sudo ln -sf "x86_64-linux-gnu-${t}" "/usr/local/bin/x86_64-elf-${t}"
-          done
+          # 建立 x86_64-elf-* 别名，指向 Ubuntu 的 x86_64-linux-gnu 交叉工具链
+          sudo ln -sf /usr/bin/x86_64-linux-gnu-gcc     /usr/local/bin/x86_64-elf-gcc
+          sudo ln -sf /usr/bin/x86_64-linux-gnu-ld      /usr/local/bin/x86_64-elf-ld
+          sudo ln -sf /usr/bin/x86_64-linux-gnu-objcopy /usr/local/bin/x86_64-elf-objcopy
 
       - name: Verify toolchain
         run: |
           x86_64-elf-gcc --version
+          x86_64-elf-ld --version
+          x86_64-elf-objcopy --version
           qemu-system-x86_64 --version
 
       - name: Build kernel
