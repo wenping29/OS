@@ -6,6 +6,7 @@
  */
 
 #include <hal/arch.h>
+#include <hal/x86_64/interrupt.h>
 #include <mm.h>
 
 /* 由 boot.S 保存的 multiboot2 魔数与信息指针 */
@@ -40,6 +41,21 @@ void kernel_main(void) {
         hal_console_puts("\n");
     } else {
         mm_dump();
+    }
+
+    /* 中断与时钟初始化：IDT → Local APIC → IOAPIC → Timer */
+    rc = intr_init();
+    if (rc != HAL_OK) {
+        hal_console_puts("[intr] init FAILED\n");
+    } else {
+        hal_console_puts("[intr] IDT + LAPIC + IOAPIC + timer OK\n");
+        hal_console_puts("[intr] TSC freq = 0x");
+        uint64_t freq = intr_tsc_freq_hz();
+        for (int i = 15; i >= 0; i--) {
+            char nib = (char)((freq >> (i * 4)) & 0xF);
+            hal_console_putc(nib < 10 ? '0' + nib : 'a' + nib - 10);
+        }
+        hal_console_puts(" Hz\n");
     }
 
     hal_console_puts("[kernel] entering idle loop\n");

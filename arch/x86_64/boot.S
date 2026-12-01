@@ -43,13 +43,21 @@ boot_stack_bottom:
     .skip 16384                                      /* 16 KiB 启动栈 */
 boot_stack_top:
 
-/* 页表存储于 .bss */
+/* 页表存储于 .bss
+ * 映射低 4 GiB（2 MiB 大页），覆盖 APIC MMIO 区域：
+ *   Local APIC 0xFEE00000 / IOAPIC 0xFEC00000 位于第 4 个 1 GiB 段。 */
 .align 4096
 pml4_table:
     .skip 4096
 pdp_table:
     .skip 4096
-pd_table:
+pd_table_0:
+    .skip 4096
+pd_table_1:
+    .skip 4096
+pd_table_2:
+    .skip 4096
+pd_table_3:
     .skip 4096
 
 /* multiboot 信息保存 */
@@ -73,7 +81,7 @@ _start:
     movl %eax, multiboot_magic
     movl %ebx, multiboot_info
 
-    /* ---- 建立 4 级页表：恒等映射低 2 MiB + 高半区映射 ---- */
+    /* ---- 建立 4 级页表：恒等映射低 4 GiB（2 MiB 大页） ---- */
 
     /* PML4[0] -> PDP */
     movl $pdp_table, %eax
@@ -85,20 +93,44 @@ _start:
     orl  $0x3, %eax
     movl %eax, pml4_table + 511*8
 
-    /* PDP[0] -> PD */
-    movl $pd_table, %eax
+    /* PDP[0..3] -> pd_table_0..3（覆盖低 4 GiB） */
+    movl $pd_table_0, %eax
     orl  $0x3, %eax
-    movl %eax, pdp_table
+    movl %eax, pdp_table + 0*8
+    movl $pd_table_1, %eax
+    orl  $0x3, %eax
+    movl %eax, pdp_table + 1*8
+    movl $pd_table_2, %eax
+    orl  $0x3, %eax
+    movl %eax, pdp_table + 2*8
+    movl $pd_table_3, %eax
+    orl  $0x3, %eax
+    movl %eax, pdp_table + 3*8
 
-    /* PDP[510] -> PD（高半区第一个 1 GiB） */
-    movl $pd_table, %eax
+    /* PDP[510] -> pd_table_3（高半区映射，保留） */
+    movl $pd_table_3, %eax
     orl  $0x3, %eax
     movl %eax, pdp_table + 510*8
 
-    /* PD[0] -> 2 MiB 大页，恒等映射物理 0 */
-    movl $0x83, pd_table
-    movl $0x0,  pd_table + 4
-    movl $0x0,  pd_table + 8
+    /* 填充 4 个 PD 表，每个 512 项 2 MiB 大页，恒等映射物理地址 */
+    xorl %ecx, %ecx                      /* 外层：PD 索引 0..3 */
+    .Lfill_pd_outer:
+    movl pdp_table(,%ecx,8), %esi        /* 读取 PDP[ecx]（含 0x3 flag） */
+    andl $0xfffff000, %esi               /* 取 PD 表物理地址 */
+    movl %ecx, %ebp
+    shll $30, %ebp                       /* 段起始物理 = ecx * 1 GiB */
+    movl $512, %edx                      /* 内层：512 项 */
+    .Lfill_pd_inner:
+    movl %ebp, 4(%esi)                   /* 物理地址低 32 位 */
+    movl $0, 8(%esi)                     /* 物理地址高 32 位 = 0 */
+    movl $0x83, (%esi)                   /* present | writable | 2MiB huge */
+    addl $0x200000, %ebp                 /* 下一页 +2 MiB */
+    addl $8, %esi                        /* 下一项 */
+    decl %edx
+    jnz .Lfill_pd_inner
+    incl %ecx
+    cmpl $4, %ecx
+    jl .Lfill_pd_outer
 
     /* ---- 开启 PAE + 长模式 ---- */
     movl %cr4, %eax
