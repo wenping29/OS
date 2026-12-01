@@ -74,6 +74,7 @@ qemu-headless: $(TARGET)
 	@timeout 5 $(QEMU) -kernel $(TARGET) -display none \
 		-serial file:$(BUILD_DIR)/boot.log \
 		-m 64M -no-reboot -no-shutdown \
+		-d in_asm -D $(BUILD_DIR)/qemu.trace \
 		>$(BUILD_DIR)/qemu.stdout 2>$(BUILD_DIR)/qemu.stderr; \
 	code=$$?; \
 	if [ $$code -eq 124 ]; then \

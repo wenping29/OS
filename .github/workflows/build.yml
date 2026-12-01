@@ -58,6 +58,9 @@ jobs:
             echo "::error::KERNEL_BIN_HEADER: $hbin"
             helf=$(xxd -p -l 64 -s 0 build/kernel.elf 2>/dev/null | tr -d '\n')
             echo "::error::KERNEL_ELF_HEADER: $helf"
+            echo "::error::QEMU_TRACE_HEAD_BEGIN"
+            head -60 build/qemu.trace 2>/dev/null | sed 's/%/%25/g' || echo "(no trace)"
+            echo "::error::QEMU_TRACE_HEAD_END"
             echo "::error::kernel did not reach idle loop (boot.log has no marker)"
             exit 1
           fi
